@@ -40,6 +40,11 @@ clip, or audio (MP3 / OGG Opus). Hosted on GitHub Pages; everything runs in the 
    previews shrink to fit. Only a step's middle part (`.body`) may scroll, as a fallback for very
    large text. Keep new content inside that budget rather than adding scroll.
 
+5. Starting the engine has a time limit and one automatic retry (`START_TIMEOUTS_MS` in
+   `engine.js`). The vendored `load()` never settles if its worker script fails to load, so
+   don't call it without the limit. To test: replace `window.Worker` with one that never answers
+   before tapping Make.
+
 ## Run and test
 
 - `node scripts/serve.mjs` → http://localhost:5173 (also `.claude/launch.json` → "app").

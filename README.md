@@ -80,6 +80,8 @@ TikTok link ──► tikwm.com API ──► TikTok CDN (.mp4) ──► ffmpeg
   tool compiled to WebAssembly so it runs in the browser. We use the **single-threaded** build:
   the faster multi-threaded one needs special server headers (COOP/COEP) that GitHub Pages can't
   send. The engine is ~7 MB to download (32 MB unpacked) and is cached after the first time.
+  Starting it has a time limit (20 s, then one retry with 40 s), so a failed start shows an
+  error instead of waiting forever.
 - **Outputs:**
   - Sticker: 512×512 H.264 + AAC MP4 at 30 fps.
   - Clip: H.264 + AAC, longest side ≤ 1080 px.

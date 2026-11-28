@@ -2,6 +2,23 @@
 
 Newest first. Each entry: what we decided, why, what we gave up, and what would make us revisit it.
 
+## 2026-11-28: Time limit and one retry when the video engine starts
+
+- **Decision:** Starting ffmpeg in its Web Worker gets a time limit: 20 s, then one automatic
+  retry with 40 s (`START_TIMEOUTS_MS` in `engine.js`). If both fail, the user sees "The video
+  tools didn't start. Check your connection, then try again." Cancel now also stops a start in
+  progress. A download in progress is left running so it isn't thrown away.
+- **Why:** On the first test of the live GitHub Pages site (2026-11-28), the request for
+  `vendor/ffmpeg/worker.js` was aborted once. The vendored library never hears back from a
+  worker that failed to load, so its `load()` waited forever: the screen sat at 95% with no
+  message, and Cancel then Make stayed stuck until a page reload. The abort did not reproduce in
+  two later runs, so its cause is unknown (a first-visit service worker race is a guess).
+- **Gave up:** A precise error. `vendor/ffmpeg/` is copied verbatim and keeps its worker
+  private, so we can't listen for the worker's own error event. A timeout is the only signal,
+  and a truly failing start takes 60 s to report.
+- **Revisit if:** Slow phones hit the limit on a healthy start (raise the numbers), or the abort
+  turns out to be common (then find the cause instead of retrying).
+
 ## 2026-11-27: Step-by-step interface, one screen per step, no page scrolling
 
 - **Decision:** Replace the single long page with a wizard: start (paste) → what to make →

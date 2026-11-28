@@ -14,7 +14,12 @@ const CACHE_NAME = 'ffmpeg-core';
 const STICKER_SIZE = 512; // WhatsApp stickers are 512x512
 const CLIP_MAX_SIDE = 1080;
 
+// How long each try at starting the engine may take. Starting normally takes about a second;
+// the second, longer try is for slow phones.
+const START_TIMEOUTS_MS = [20_000, 40_000];
+
 let ffmpeg = null;
+let starting = null; // the FFmpeg instance while it is starting up
 let loadPromise = null;
 const loadListeners = new Set();
 let logSink = null; // receives ffmpeg's log lines while a command runs
@@ -27,9 +32,12 @@ export function loadEngine(onProgress) {
     onProgress?.(1);
     return Promise.resolve(ffmpeg);
   }
-  if (onProgress) loadListeners.add(onProgress);
+  if (onProgress) {
+    loadListeners.add(onProgress);
+    if (starting) onProgress(0.95); // joined after the download finished: don't show 0%
+  }
   if (!loadPromise) {
-    loadPromise = boot().then(
+    const mine = boot().then(
       (instance) => {
         ffmpeg = instance;
         emitLoad(1);
@@ -37,11 +45,15 @@ export function loadEngine(onProgress) {
         return instance;
       },
       (err) => {
-        loadPromise = null;
-        loadListeners.clear();
+        // After a cancel, a newer load may already be running: leave that one alone.
+        if (loadPromise === mine) {
+          loadPromise = null;
+          loadListeners.clear();
+        }
         throw err;
       },
     );
+    loadPromise = mine;
   }
   return loadPromise;
 }
@@ -64,10 +76,38 @@ async function boot() {
       emitLoad(Math.min(0.95, (got / WASM_BYTES) * 0.95)),
     ),
   ]);
-  const instance = new FFmpeg();
-  instance.on('log', ({ message }) => logSink?.(message));
-  await instance.load({ coreURL, wasmURL });
-  return instance;
+  return startEngine(coreURL, wasmURL);
+}
+
+/**
+ * Start ffmpeg in its Web Worker. If the worker script fails to load, the vendored library never
+ * hears back and its load() would wait forever, so each try gets a time limit. One automatic
+ * retry covers a one-off failed request; after that the user gets an error they can act on.
+ */
+async function startEngine(coreURL, wasmURL) {
+  for (const limit of START_TIMEOUTS_MS) {
+    const instance = new FFmpeg();
+    instance.on('log', ({ message }) => logSink?.(message));
+    starting = instance;
+    let timer = 0;
+    try {
+      await Promise.race([
+        instance.load({ coreURL, wasmURL }),
+        new Promise((_, reject) => {
+          timer = setTimeout(() => reject(new Error('engine start timed out')), limit);
+        }),
+      ]);
+      return instance;
+    } catch (err) {
+      const cancelled = starting !== instance; // cancelEngine() cleared it
+      instance.terminate();
+      if (cancelled) throw err;
+    } finally {
+      clearTimeout(timer);
+      if (starting === instance) starting = null;
+    }
+  }
+  throw new Error("The video tools didn't start. Check your connection, then try again.");
 }
 
 /**
@@ -99,8 +139,19 @@ async function cachedBlobUrl(url, type, base, onBytes) {
   return URL.createObjectURL(blob);
 }
 
-/** Stop whatever ffmpeg is doing. The engine reloads (from cache) on next use. */
+/**
+ * Stop whatever ffmpeg is doing. The engine reloads (from cache) on next use. A download still
+ * in progress is left alone so it isn't thrown away; a start in progress is stopped, so a stuck
+ * start can't block the next try.
+ */
 export function cancelEngine() {
+  if (starting) {
+    const instance = starting;
+    starting = null;
+    loadPromise = null;
+    instance.terminate(); // rejects its load(), which ends startEngine()
+    return;
+  }
   if (!ffmpeg) return;
   ffmpeg.terminate();
   ffmpeg = null;

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Sound Sticker Maker</title>
+  <meta name="description" content="Paste a TikTok link and get a WhatsApp sound sticker, a short clip, or just the audio. Everything happens in your browser.">
+  <meta name="theme-color" content="#0b0b0f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+<!-- Icons, drawn once and reused with <use href="#i-…">. -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.5v.5"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 13.5a4 4 0 0 0 5.7.3l2.8-2.8a4 4 0 0 0-5.7-5.7l-1.2 1.2"/><path d="M14 10.5a4 4 0 0 0-5.7-.3l-2.8 2.8a4 4 0 0 0 5.7 5.7l1.2-1.2"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 15V4M7 9l5-5 5 5"/><path d="M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.6v12.8a1.1 1.1 0 0 0 1.7.9l10-6.4a1.1 1.1 0 0 0 0-1.8l-10-6.4A1.1 1.1 0 0 0 8 5.6z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4.2" height="14" rx="1.3" fill="currentColor" stroke="none"/><rect x="13.8" y="5" width="4.2" height="14" rx="1.3" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sticker" viewBox="0 0 24 24"><path d="M15 3H7.5A4.5 4.5 0 0 0 3 7.5v9A4.5 4.5 0 0 0 7.5 21h9a4.5 4.5 0 0 0 4.5-4.5V9z"/><path d="M15 3v2.5A3.5 3.5 0 0 0 18.5 9H21"/><path d="M8.5 14.5a4.2 4.2 0 0 0 7 0"/><path d="M9 10.2v.1M14.5 10.2v.1"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3.5"/><path d="M10.2 9.4v5.2a.6.6 0 0 0 .9.5l4.1-2.6a.6.6 0 0 0 0-1l-4.1-2.6a.6.6 0 0 0-.9.5z" fill="currentColor"/></symbol>
+  <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5.5l11-2V16"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></symbol>
+  <symbol id="i-volume" viewBox="0 0 24 24"><path d="M11 5 6.5 8.8H3.8a.8.8 0 0 0-.8.8v4.8a.8.8 0 0 0 .8.8h2.7L11 19z"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M11 5 6.5 8.8H3.8a.8.8 0 0 0-.8.8v4.8a.8.8 0 0 0 .8.8h2.7L11 19z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 3.5v11M8 7.5l4-4 4 4"/><path d="M8 11H6.5A1.5 1.5 0 0 0 5 12.5v6A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5v-6a1.5 1.5 0 0 0-1.5-1.5H16"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5"/><path d="M5 20h14"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 6h9M19 6h1M4 12h3M13 12h7M4 18h11M21 18h-1"/><circle cx="16" cy="6" r="2.5"/><circle cx="10" cy="12" r="2.5"/><circle cx="18" cy="18" r="2.5"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20.5 12a8.5 8.5 0 0 1-12.4 7.6L3.5 20.5l1-4.4A8.5 8.5 0 1 1 20.5 12z"/><path d="M9 11.5v.1M12.5 11.5v.1M16 11.5v.1"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 5 6v5.5c0 4.3 3 8 7 9.5 4-1.5 7-5.2 7-9.5V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 3v18M8.5 6.5 12 3l3.5 3.5M8.5 17.5 12 21l3.5-3.5"/></symbol>
+</svg>
+
+<div class="app" id="app">
+
+  <!-- ============ Start: paste a link ============ -->
+  <section class="screen" id="screen-start" data-screen="start">
+    <header class="head">
+      <div class="brand"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Sound Sticker</span></div>
+      <button type="button" class="icon-btn" id="aboutBtn" aria-label="About and settings"><svg class="ic"><use href="#i-info"/></svg></button>
+    </header>
+    <div class="body start-body">
+      <div class="hero-art" aria-hidden="true">
+        <svg class="art" viewBox="0 0 320 230">
+          <defs>
+            <radialGradient id="artGlow">
+              <stop offset="0" stop-color="#d7ff3a" stop-opacity=".22"/>
+              <stop offset="1" stop-color="#d7ff3a" stop-opacity="0"/>
+            </radialGradient>
+            <filter id="artShadow" x="-30%" y="-30%" width="160%" height="170%">
+              <feDropShadow dx="0" dy="9" stdDeviation="8" flood-color="#000" flood-opacity=".55"/>
+            </filter>
+          </defs>
+          <ellipse cx="160" cy="118" rx="158" ry="112" fill="url(#artGlow)"/>
+          <g class="art-b" filter="url(#artShadow)">
+            <g transform="rotate(-16 78 134)">
+              <rect x="28" y="84" width="100" height="100" rx="26" fill="#6fd0ff" stroke="#fff" stroke-width="7"/>
+              <path d="M50 116v36l30-18z" fill="#0b0b0f" stroke="#0b0b0f" stroke-width="7" stroke-linejoin="round"/>
+            </g>
+          </g>
+          <g class="art-c" filter="url(#artShadow)">
+            <g transform="rotate(15 244 128)">
+              <rect x="194" y="78" width="100" height="100" rx="26" fill="#ff7ad1" stroke="#fff" stroke-width="7"/>
+              <path d="M252 150v-42l30-6v38" fill="none" stroke="#0b0b0f" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="244" cy="151" r="9" fill="#0b0b0f"/><circle cx="274" cy="141" r="9" fill="#0b0b0f"/>
+            </g>
+          </g>
+          <g class="art-a" filter="url(#artShadow)">
+            <g transform="rotate(-5 160 112)">
+              <path d="M124 40h52l54 54v52a34 34 0 0 1-34 34h-72a34 34 0 0 1-34-34v-72a34 34 0 0 1 34-34z" fill="#d7ff3a" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+              <path d="M176 40v18a36 36 0 0 0 36 36h18z" fill="#efffb8" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+              <path d="M114 98h14l24-20v68l-24-20h-14a6 6 0 0 1-6-6v-16a6 6 0 0 1 6-6z" fill="#0b0b0f" stroke="#0b0b0f" stroke-width="4" stroke-linejoin="round"/>
+              <path class="w1" d="M168 99a19 19 0 0 1 0 26" fill="none" stroke="#0b0b0f" stroke-width="8" stroke-linecap="round"/>
+              <path class="w2" d="M182 87a36 36 0 0 1 0 50" fill="none" stroke="#0b0b0f" stroke-width="8" stroke-linecap="round"/>
+            </g>
+          </g>
+          <path class="spark" d="M40 34l2.5 7.5L50 44l-7.5 2.5L40 54l-2.5-7.5L30 44l7.5-2.5z" fill="#fff"/>
+          <path class="spark s2" d="M284 30l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#d7ff3a"/>
+          <path class="spark s3" d="M290 192l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#fff"/>
+          <path class="spark s4" d="M28 196l1.6 4.4 4.4 1.6-4.4 1.6-1.6 4.4-1.6-4.4-4.4-1.6 4.4-1.6z" fill="#ff7ad1"/>
+        </svg>
+      </div>
+      <div class="hero-text">
+        <h1 class="hero-title" tabindex="-1">Turn any TikTok into a <span class="hl">sound&nbsp;sticker</span></h1>
+        <p class="lead">Paste a link, pick the moment, done. Or keep just the clip or the audio.</p>
+      </div>
+
+      <div class="start-actions" id="startActions">
+        <form class="link-field" id="linkForm" novalidate autocomplete="off">
+          <svg class="ic"><use href="#i-link"/></svg>
+          <input id="linkInput" type="text" inputmode="url" placeholder="Paste a TikTok link" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Video link">
+          <button type="button" class="lf-btn" id="pasteBtn">Paste</button>
+          <button type="submit" class="lf-btn" id="goBtn" aria-label="Get the video" hidden><svg class="ic"><use href="#i-arrow"/></svg></button>
+        </form>
+        <label class="btn secondary wide"><svg class="ic"><use href="#i-upload"/></svg>Upload a video or sound<input id="fileInput" class="vh" type="file" accept="video/*,audio/*,.gif"></label>
+      </div>
+
+      <div class="loader" id="startLoader" hidden>
+        <div class="loader-row">
+          <span class="spinner" aria-hidden="true"></span>
+          <div class="loader-text" role="status" aria-live="polite"><b id="startLoadTitle"></b><small id="startLoadSub"></small></div>
+          <button type="button" class="link-btn" id="startCancel">Cancel</button>
+        </div>
+        <div class="bar indet"><i id="startLoadBar"></i></div>
+      </div>
+
+      <p class="msg" id="startMsg" role="alert"></p>
+      <button type="button" class="resume" id="resumeBtn" hidden><span>Continue with <b id="resumeTitle"></b></span><svg class="ic"><use href="#i-chev"/></svg></button>
+      <p class="fine">Free · No sign-up · Your files stay on your phone</p>
+    </div>
+  </section>
+
+  <!-- ============ Step 1: what to make ============ -->
+  <section class="screen" id="screen-type" data-screen="type" data-step="1" hidden>
+    <header class="head">
+      <button type="button" class="icon-btn" data-back aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="steps" role="img" aria-label="Step 1 of 3"><i></i><i></i><i></i></div>
+      <span class="step-count">1 of 3</span>
+    </header>
+    <div class="body">
+      <h2 class="title" tabindex="-1">What do you want to make?</h2>
+      <div class="source-card" data-media>
+        <div class="media-slot" data-slot="type"></div>
+        <div class="audio-art"><svg class="ic"><use href="#i-music"/></svg></div>
+        <div class="source-meta">
+          <div class="source-text"><p class="source-title" id="sourceTitle"></p><p class="source-note" id="sourceNote" hidden></p></div>
+          <span class="chip" id="sourceDur"></span>
+        </div>
+      </div>
+      <div class="options">
+        <button type="button" class="option" data-mode="sticker">
+          <span class="opt-icon lime"><svg class="ic"><use href="#i-sticker"/></svg></span>
+          <span class="opt-text"><b>Sound sticker</b><small data-default="Square video for WhatsApp">Square video for WhatsApp</small></span>
+          <svg class="ic opt-end"><use href="#i-chev"/></svg>
+        </button>
+        <button type="button" class="option" data-mode="clip">
+          <span class="opt-icon sky"><svg class="ic"><use href="#i-clip"/></svg></span>
+          <span class="opt-text"><b>Clip</b><small data-default="A trimmed video to share">A trimmed video to share</small></span>
+          <svg class="ic opt-end"><use href="#i-chev"/></svg>
+        </button>
+        <button type="button" class="option" data-mode="audio">
+          <span class="opt-icon pink"><svg class="ic"><use href="#i-music"/></svg></span>
+          <span class="opt-text"><b>Audio only</b><small>MP3 or WhatsApp voice note</small></span>
+          <svg class="ic opt-end"><use href="#i-chev"/></svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Step 2: pick the moment ============ -->
+  <section class="screen" id="screen-moment" data-screen="moment" data-step="2" hidden>
+    <header class="head">
+      <button type="button" class="icon-btn" data-back aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="steps" role="img" aria-label="Step 2 of 3"><i></i><i></i><i></i></div>
+      <span class="step-count">2 of 3</span>
+    </header>
+    <div class="body">
+      <div class="titles">
+        <h2 class="title" tabindex="-1">Pick the moment</h2>
+        <p class="sub" id="momentHint"></p>
+      </div>
+      <div class="stage">
+        <div class="frame" id="momentFrame" data-media>
+          <div class="media-slot" data-slot="moment"></div>
+          <div class="audio-art"><svg class="ic"><use href="#i-music"/></svg></div>
+          <button type="button" class="play-btn" id="momentPlay" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+          <div class="frame-toggle" id="frameToggle" role="radiogroup" aria-label="Frame">
+            <button type="button" role="radio" data-frame="square">Square</button>
+            <button type="button" role="radio" data-frame="full">Whole</button>
+          </div>
+          <div class="drag-hint" id="dragHint"><svg class="ic"><use href="#i-move"/></svg>Drag to frame it</div>
+        </div>
+      </div>
+      <div class="trim-wrap">
+        <div id="momentTrim"></div>
+        <div class="time-row">
+          <span id="tStart"></span>
+          <span class="t-mid">
+            <button type="button" class="nudge" id="nudgeBack" aria-label="Move 0.1 seconds earlier"><svg class="ic"><use href="#i-back"/></svg></button>
+            <b id="tLen"></b>
+            <button type="button" class="nudge" id="nudgeFwd" aria-label="Move 0.1 seconds later"><svg class="ic"><use href="#i-chev"/></svg></button>
+          </span>
+          <span id="tEnd"></span>
+        </div>
+      </div>
+    </div>
+    <footer class="foot"><button type="button" class="btn primary" id="momentNext">Next</button></footer>
+  </section>
+
+  <!-- ============ Step 3: sound (sticker and clip) ============ -->
+  <section class="screen" id="screen-sound" data-screen="sound" data-step="3" hidden>
+    <header class="head">
+      <button type="button" class="icon-btn" data-back aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="steps" role="img" aria-label="Step 3 of 3"><i></i><i></i><i></i></div>
+      <span class="step-count">3 of 3</span>
+    </header>
+    <div class="body">
+      <h2 class="title" tabindex="-1">Choose the sound</h2>
+      <div class="stage mini">
+        <div class="frame" id="soundFrame" data-media>
+          <div class="media-slot" data-slot="sound"></div>
+          <div class="audio-art"><svg class="ic"><use href="#i-music"/></svg></div>
+          <button type="button" class="play-btn" id="soundPlay" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+        </div>
+      </div>
+      <div class="options" id="soundOptions" role="radiogroup" aria-label="Sound">
+        <button type="button" class="option" role="radio" data-sound="same">
+          <span class="opt-icon lime"><svg class="ic"><use href="#i-volume"/></svg></span>
+          <span class="opt-text"><b>Original sound</b><small>From this video</small></span>
+          <span class="opt-check"><svg class="ic"><use href="#i-check"/></svg></span>
+        </button>
+        <button type="button" class="option" role="radio" data-sound="other">
+          <span class="opt-icon pink"><svg class="ic"><use href="#i-music"/></svg></span>
+          <span class="opt-text"><b>Another sound</b><small id="otherSummary">From another TikTok, link or file</small></span>
+          <span class="opt-check"><svg class="ic"><use href="#i-check"/></svg></span>
+        </button>
+        <button type="button" class="option" role="radio" data-sound="none">
+          <span class="opt-icon sky"><svg class="ic"><use href="#i-mute"/></svg></span>
+          <span class="opt-text"><b>No sound</b><small>Silent</small></span>
+          <span class="opt-check"><svg class="ic"><use href="#i-check"/></svg></span>
+        </button>
+      </div>
+      <p class="msg" id="soundMsg" role="alert"></p>
+    </div>
+    <footer class="foot"><button type="button" class="btn primary" id="makeBtn">Make sticker</button></footer>
+  </section>
+
+  <!-- ============ Step 3: format (audio only) ============ -->
+  <section class="screen" id="screen-format" data-screen="format" data-step="3" hidden>
+    <header class="head">
+      <button type="button" class="icon-btn" data-back aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="steps" role="img" aria-label="Step 3 of 3"><i></i><i></i><i></i></div>
+      <span class="step-count">3 of 3</span>
+    </header>
+    <div class="body">
+      <h2 class="title" tabindex="-1">Choose the format</h2>
+      <div class="stage mini">
+        <div class="frame" id="formatFrame" data-media>
+          <div class="media-slot" data-slot="format"></div>
+          <div class="audio-art"><svg class="ic"><use href="#i-music"/></svg></div>
+          <button type="button" class="play-btn" id="formatPlay" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+        </div>
+      </div>
+      <div class="options" id="formatOptions" role="radiogroup" aria-label="Format">
+        <button type="button" class="option" role="radio" data-format="mp3">
+          <span class="opt-icon pink"><svg class="ic"><use href="#i-music"/></svg></span>
+          <span class="opt-text"><b>MP3</b><small>Plays on any phone or computer</small></span>
+          <span class="opt-check"><svg class="ic"><use href="#i-check"/></svg></span>
+        </button>
+        <button type="button" class="option" role="radio" data-format="ogg">
+          <span class="opt-icon lime"><svg class="ic"><use href="#i-chat"/></svg></span>
+          <span class="opt-text"><b>Voice note (OGG)</b><small>Smallest file. WhatsApp's voice note format</small></span>
+          <span class="opt-check"><svg class="ic"><use href="#i-check"/></svg></span>
+        </button>
+      </div>
+      <p class="msg" id="formatMsg" role="alert"></p>
+    </div>
+    <footer class="foot"><button type="button" class="btn primary" id="makeAudioBtn">Get the audio</button></footer>
+  </section>
+
+  <!-- ============ Another sound ============ -->
+  <section class="screen" id="screen-other" data-screen="other" data-step="3" hidden>
+    <header class="head">
+      <button type="button" class="icon-btn" data-back aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <div class="steps" role="img" aria-label="Step 3 of 3"><i></i><i></i><i></i></div>
+      <span class="step-count">3 of 3</span>
+    </header>
+    <div class="body">
+      <div class="titles">
+        <h2 class="title" tabindex="-1">Pick another sound</h2>
+        <p class="sub">Paste a TikTok or a link to a sound, or upload one from your phone.</p>
+      </div>
+      <div class="pick" id="otherPick">
+        <form class="link-field" id="otherForm" novalidate autocomplete="off">
+          <svg class="ic"><use href="#i-link"/></svg>
+          <input id="otherInput" type="text" inputmode="url" placeholder="Paste a link to the sound" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" aria-label="Sound link">
+          <button type="button" class="lf-btn" id="otherPaste">Paste</button>
+          <button type="submit" class="lf-btn" id="otherGo" aria-label="Get the sound" hidden><svg class="ic"><use href="#i-arrow"/></svg></button>
+        </form>
+        <label class="btn secondary wide"><svg class="ic"><use href="#i-upload"/></svg>Upload a sound or video<input id="otherFile" class="vh" type="file" accept="audio/*,video/*"></label>
+      </div>
+      <div class="loader" id="otherLoader" hidden>
+        <div class="loader-row">
+          <span class="spinner" aria-hidden="true"></span>
+          <div class="loader-text" role="status" aria-live="polite"><b id="otherLoadTitle"></b><small id="otherLoadSub"></small></div>
+          <button type="button" class="link-btn" id="otherCancel">Cancel</button>
+        </div>
+        <div class="bar indet"><i id="otherLoadBar"></i></div>
+      </div>
+      <p class="msg" id="otherMsg" role="alert"></p>
+      <div class="other-ready" id="otherReady" hidden>
+        <div class="sound-card">
+          <button type="button" class="play-btn inline" id="otherPlay" aria-label="Play"><svg class="ic"><use href="#i-play"/></svg></button>
+          <div class="sound-meta"><b id="otherTitle"></b><small id="otherInfo"></small></div>
+          <button type="button" class="link-btn" id="otherChange">Change</button>
+        </div>
+        <div class="trim-wrap">
+          <div id="otherTrim"></div>
+          <div class="time-row">
+            <span id="oStart"></span>
+            <span class="t-mid"><b id="oLen"></b></span>
+            <span id="oEnd"></span>
+          </div>
+        </div>
+        <p class="sub center">Slide the window to choose which part of the sound plays.</p>
+      </div>
+    </div>
+    <footer class="foot"><button type="button" class="btn primary" id="otherUse" disabled>Use this sound</button></footer>
+  </section>
+
+  <!-- ============ Making ============ -->
+  <section class="screen" id="screen-making" data-screen="making" hidden>
+    <div class="body making">
+      <div class="ring" id="ring" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-labelledby="makingTitle">
+        <svg viewBox="0 0 120 120" aria-hidden="true"><circle class="ring-bg" cx="60" cy="60" r="52"/><circle class="ring-fg" id="ringFg" cx="60" cy="60" r="52"/></svg>
+        <span class="ring-pct" id="ringPct">0%</span>
+      </div>
+      <div class="titles center">
+        <h2 class="title" id="makingTitle" tabindex="-1">Making your sticker…</h2>
+        <p class="sub" id="makingSub"></p>
+      </div>
+    </div>
+    <footer class="foot"><button type="button" class="btn secondary" id="cancelBtn">Cancel</button></footer>
+  </section>
+
+  <!-- ============ Done ============ -->
+  <section class="screen" id="screen-done" data-screen="done" hidden>
+    <header class="head">
+      <button type="button" class="icon-btn" data-back aria-label="Back"><svg class="ic"><use href="#i-back"/></svg></button>
+      <span class="spacer"></span>
+      <button type="button" class="pill-btn" id="newBtn"><svg class="ic"><use href="#i-plus"/></svg>New</button>
+    </header>
+    <div class="body">
+      <h2 class="title" id="doneTitle" tabindex="-1">Your sticker is ready</h2>
+      <div class="stage">
+        <div class="frame" id="doneFrame">
+          <video id="resultVideo" playsinline loop muted preload="auto"></video>
+          <div class="audio-art"><svg class="ic"><use href="#i-music"/></svg></div>
+          <button type="button" class="sound-toggle" id="soundToggle" aria-label="Turn sound on"><svg class="ic"><use href="#i-mute"/></svg></button>
+        </div>
+      </div>
+      <audio id="resultAudio" controls preload="auto" hidden></audio>
+      <p class="result-info" id="resultInfo"></p>
+      <p class="note warn" id="resultWarn" hidden></p>
+      <button type="button" class="row-btn" id="howtoBtn">
+        <span class="opt-icon lime"><svg class="ic"><use href="#i-chat"/></svg></span>
+        <span class="row-text">How to add it in WhatsApp</span>
+        <svg class="ic opt-end"><use href="#i-chev"/></svg>
+      </button>
+    </div>
+    <footer class="foot two" id="doneFoot">
+      <a class="btn primary" id="saveBtn" href="#" download><svg class="ic"><use href="#i-download"/></svg><span id="saveLabel">Save video</span></a>
+      <button type="button" class="btn secondary" id="shareBtn"><svg class="ic"><use href="#i-share"/></svg><span id="shareLabel">Share</span></button>
+    </footer>
+  </section>
+</div>
+
+<!-- The shared preview players. The video moves into whichever screen is showing. -->
+<div id="mediaHold" hidden>
+  <video id="previewVideo" playsinline preload="auto"></video>
+  <audio id="previewAudio" preload="auto"></audio>
+  <audio id="otherAudio" preload="auto"></audio>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<!-- ============ Sheets ============ -->
+<dialog class="sheet" id="howtoSheet" aria-labelledby="howtoHeading">
+  <div class="sheet-inner">
+    <div class="sheet-grip"></div>
+    <h3 id="howtoHeading">Add it in WhatsApp</h3>
+    <ol class="howto">
+      <li><span><b>Save the video</b> to your phone.</span></li>
+      <li><span>In WhatsApp, open a chat. Tap the <b>sticker</b> button, then <b>Create sticker</b>.</span></li>
+      <li><span>Pick the video. Tap the <b>sound</b> button and keep the <b>original sound</b>.</span></li>
+      <li><span><b>Send it.</b> Friends tap 🔊 on the sticker to hear it.</span></li>
+    </ol>
+    <p class="note">Sound stickers are still rolling out (WhatsApp beta for Android 2.26.47.1 and later, and some iPhones). No sound button yet? Update WhatsApp. Until it reaches you, the sticker works but stays silent.</p>
+    <button type="button" class="btn primary wide" data-close>Got it</button>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="aboutSheet" aria-labelledby="aboutHeading">
+  <div class="sheet-inner">
+    <div class="sheet-grip"></div>
+    <h3 id="aboutHeading">About Sound Sticker</h3>
+    <ul class="facts">
+      <li><span class="opt-icon lime"><svg class="ic"><use href="#i-phone"/></svg></span><div><b>Made on your phone</b><small>Videos are processed in your browser. Files you upload never leave your phone.</small></div></li>
+      <li><span class="opt-icon sky"><svg class="ic"><use href="#i-link"/></svg></span><div><b>TikTok links</b><small>Looked up through <a href="https://www.tikwm.com" target="_blank" rel="noopener noreferrer">tikwm.com</a>, an independent service. Tracking bits are removed from the link first.</small></div></li>
+      <li><span class="opt-icon pink"><svg class="ic"><use href="#i-shield"/></svg></span><div><b>Why not add it to WhatsApp for you?</b><small>WhatsApp has no safe way for websites to do that. Tools that do log into your account with an unofficial app, which can get your number banned.</small></div></li>
+    </ul>
+    <p class="fine left">Not affiliated with WhatsApp or TikTok. Only use clips you have the right to share. <a id="repoLink" href="#" target="_blank" rel="noopener" hidden>Source code</a></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn secondary" id="openSettings"><svg class="ic"><use href="#i-sliders"/></svg>Settings</button>
+      <button type="button" class="btn primary" data-close>Done</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog class="sheet" id="settingsSheet" aria-labelledby="settingsHeading">
+  <form class="sheet-inner" id="settingsForm" method="dialog" novalidate>
+    <div class="sheet-grip"></div>
+    <h3 id="settingsHeading">Settings</h3>
+    <p class="sub">Optional. TikTok links work without any of this.</p>
+    <label class="field"><span>Download proxy URL</span><input id="setProxy" type="url" placeholder="https://your-proxy.workers.dev" autocomplete="off"></label>
+    <label class="field"><span>cobalt API URL</span><input id="setCobalt" type="url" placeholder="https://your-cobalt.example.com" autocomplete="off"></label>
+    <label class="field"><span>cobalt API key</span><input id="setCobaltKey" type="text" autocomplete="off" spellcheck="false"></label>
+    <p class="fine left">The proxy lets you use direct file links from sites that block other websites (see <code>proxy/</code> in the project). A <a href="https://github.com/imputnet/cobalt" target="_blank" rel="noopener noreferrer">cobalt</a> server you run adds YouTube, Instagram, X and more.</p>
+    <div class="sheet-actions">
+      <button value="cancel" class="btn secondary">Cancel</button>
+      <button value="save" class="btn primary">Save</button>
+    </div>
+  </form>
+</dialog>
+</body>
+</html>

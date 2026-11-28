@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Full-bleed version for app icons: phones apply their own rounded mask, so the artwork stays
+       inside the central safe zone. -->
+  <defs>
+    <radialGradient id="glow">
+      <stop offset="0" stop-color="#d7ff3a" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#d7ff3a" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="#0b0b0f"/>
+  <circle cx="256" cy="256" r="236" fill="url(#glow)"/>
+  <g transform="translate(256 256) scale(0.8) translate(-256 -256)">
+    <path d="M160 112h120l120 120v120a48 48 0 0 1-48 48H160a48 48 0 0 1-48-48V160a48 48 0 0 1 48-48z" fill="#d7ff3a"/>
+    <path d="M280 112v40a80 80 0 0 0 80 80h40z" fill="#efffb8"/>
+    <path d="M142 232h34l54-44v136l-54-44h-34a12 12 0 0 1-12-12v-24a12 12 0 0 1 12-12z" fill="#0b0b0f"/>
+    <path d="M262 228a38 38 0 0 1 0 56" fill="none" stroke="#0b0b0f" stroke-width="24" stroke-linecap="round"/>
+    <path d="M290 204a74 74 0 0 1 0 104" fill="none" stroke="#0b0b0f" stroke-width="24" stroke-linecap="round"/>
+  </g>
+</svg>

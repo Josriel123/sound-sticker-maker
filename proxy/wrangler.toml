@@ -1,0 +1,7 @@
+name = "sound-sticker-proxy"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+# The address of your GitHub Pages site (no trailing slash). Comma-separate several.
+ALLOWED_ORIGINS = "https://YOUR-GITHUB-USERNAME.github.io"

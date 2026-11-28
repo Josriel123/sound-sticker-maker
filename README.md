@@ -120,7 +120,8 @@ TikTok link ──► tikwm.com API ──► TikTok CDN (.mp4) ──► ffmpeg
 
 - **tikwm.com is an unofficial third-party service.** It can be slow (lookups took ~10 s in
   testing), rate-limited, or disappear. If that happens, *Upload* still works, and
-  `resolveTikTok()` in `sources.js` is the single place to swap in another source.
+  `resolveTikTok()` in `sources.js` is the single place to swap in another source. Its error
+  text is never shown to users as-is; the original reason is in the browser console.
 - **Not yet tried on a real phone.** It was tested in a phone-sized Chromium window: a 6-second
   sticker took ~1 s on a desktop CPU. Phones will be slower, probably several seconds.
 - **WhatsApp's exact length limit for video stickers isn't published.** The app caps stickers at

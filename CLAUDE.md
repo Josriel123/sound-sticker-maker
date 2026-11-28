@@ -45,6 +45,12 @@ clip, or audio (MP3 / OGG Opus). Hosted on GitHub Pages; everything runs in the 
    don't call it without the limit. To test: replace `window.Worker` with one that never answers
    before tapping Make.
 
+6. "Making" is not a history entry. Back during making is handled in the `popstate` listener in
+   `app.js`, which stops the job and re-pushes the step it started from. Keep that in mind when
+   touching history code.
+7. Errors from outside services (tikwm) are never shown raw. Map them to plain English in
+   `sources.js` and `console.warn` the original.
+
 ## Run and test
 
 - `node scripts/serve.mjs` → http://localhost:5173 (also `.claude/launch.json` → "app").

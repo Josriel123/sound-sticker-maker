@@ -198,6 +198,7 @@ export async function probe(file) {
       width: size ? Number(size[1]) : 0,
       height: size ? Number(size[2]) : 0,
       hasVideo: Boolean(videoLine),
+      hasAudio: log.some((l) => /Stream #\d+:\d+.*Audio:/.test(l)),
     };
   } finally {
     ffmpeg?.deleteFile(name).catch(() => {});

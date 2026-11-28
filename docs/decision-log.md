@@ -2,6 +2,25 @@
 
 Newest first. Each entry: what we decided, why, what we gave up, and what would make us revisit it.
 
+## 2026-11-28: Four rough edges found in testing
+
+- **Decision:**
+  1. Going back while a file is being made stops it and stays on the step you tapped Make on.
+     Before, it also undid that step.
+  2. A file with no sound is refused when picked as "another sound", not later at Make. Only
+     ffmpeg can tell reliably, so the check runs only when the engine is already loaded;
+     otherwise Make still reports it.
+  3. TikTok lookup errors no longer show the lookup service's own wording. The user gets what to
+     do next, and the raw reason goes to the browser console.
+  4. Sheets open scrolled to the top. On short screens the automatic focus on the bottom button
+     hid the heading.
+- **Why:** Found in the test pass on 2026-11-28. Each one left a phone user confused or a step
+  further back than expected.
+- **Gave up:** For 1, "making" still isn't its own history entry; the popstate handler puts the
+  step back with `pushState`, which drops any forward history. For 2, no check when the engine
+  isn't loaded (we won't download 7 MB just to check a file).
+- **Revisit if:** History handling grows more cases. Then make "making" a real history entry.
+
 ## 2026-11-28: Time limit and one retry when the video engine starts
 
 - **Decision:** Starting ffmpeg in its Web Worker gets a time limit: 20 s, then one automatic

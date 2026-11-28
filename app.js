@@ -189,6 +189,16 @@ function startOver() {
 }
 
 window.addEventListener('popstate', (e) => {
+  if (state.busy && state.screen === 'making') {
+    // "Making" isn't a history entry of its own, so going back here has already left the step
+    // the user tapped Make on. Put that step back: back during making means "stop", not
+    // "stop and also undo a step".
+    cancelMaking();
+    const step = finalStep();
+    history.pushState({ screen: step, depth }, '');
+    show(step, 'back');
+    return;
+  }
   const to = e.state?.depth ?? 0;
   const dir = to < depth ? 'back' : 'fwd';
   depth = to;
@@ -745,6 +755,21 @@ function paintOtherTrack() {
   paintWave(canvas, o.peaks, cssVar('--pink'));
 }
 
+/**
+ * True when we're sure a file has no sound, so a silent pick is refused here instead of failing
+ * later at Make. Only ffmpeg can tell reliably, so if the engine isn't loaded yet we don't know
+ * and let it through (Make still reports it).
+ */
+async function hasNoSound(media) {
+  if (media.hasAudio !== undefined) return !media.hasAudio; // already probed by ffmpeg
+  if (!isEngineReady()) return false;
+  try {
+    return !(await probe(media.file)).hasAudio;
+  } catch {
+    return false;
+  }
+}
+
 let otherToken = 0;
 async function loadOther(input) {
   const token = ++otherToken;
@@ -759,6 +784,12 @@ async function loadOther(input) {
   try {
     const media = await acquire(input, report);
     if (token !== otherToken) return URL.revokeObjectURL(media.url);
+    const silent = await hasNoSound(media);
+    if (token !== otherToken) return URL.revokeObjectURL(media.url);
+    if (silent) {
+      URL.revokeObjectURL(media.url);
+      throw new Error('That one has no sound in it. Pick a different sound.');
+    }
     if (state.other) URL.revokeObjectURL(state.other.url);
     state.other = media;
     state.audioStart = 0;
@@ -978,7 +1009,11 @@ function afterSave() {
 // ---------- sheets ----------
 
 function openSheet(dialog) {
-  if (!dialog.open) dialog.showModal();
+  if (dialog.open) return;
+  dialog.showModal();
+  // showModal() focuses the first button, which sits at the bottom. On short screens that
+  // scrolls the sheet down and hides its heading, so put it back at the top.
+  dialog.scrollTop = 0;
 }
 
 for (const d of all('dialog.sheet')) {

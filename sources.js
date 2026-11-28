@@ -94,9 +94,20 @@ async function resolveTikTok(url) {
   }
   const json = await res.json().catch(() => null);
   if (!res.ok || !json || json.code !== 0 || !json.data) {
-    const reason = json?.msg || `HTTP ${res.status}`;
+    // The service's own wording ("Url parsing is failed!") isn't meant for people, so it goes
+    // to the console and the user gets what to do next.
+    const reason = String(json?.msg || `HTTP ${res.status}`);
+    console.warn('TikTok lookup failed:', reason);
+    if (res.status === 429 || /limit/i.test(reason)) {
+      throw new SourceError('The TikTok lookup is busy right now. Wait a few seconds and try again.');
+    }
+    if (/pars|url/i.test(reason)) {
+      throw new SourceError(
+        "Couldn't find that TikTok. Check the link and that the video is public. Or save it from TikTok and upload it.",
+      );
+    }
     throw new SourceError(
-      `TikTok lookup failed (${reason}). Check that the video is public, wait a few seconds and try again — or save it from TikTok and upload it.`,
+      "The TikTok lookup didn't work. Wait a few seconds and try again. Or save the video from TikTok and upload it.",
     );
   }
   const d = json.data;
